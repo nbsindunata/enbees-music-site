@@ -66,6 +66,14 @@
   .note{max-width:760px;margin:30px auto 0;text-align:center;color:var(--muted);font-size:.92rem;
     border:1px dashed var(--line);border-radius:16px;padding:16px 20px}
   .tech{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:30px}
+  .support-card{max-width:760px;margin:0 auto;text-align:center;padding:38px 30px;
+    background:radial-gradient(520px 240px at 50% -20%, rgba(217,164,65,.16), transparent 70%),linear-gradient(180deg,var(--card),var(--bg2));
+    border:1px solid var(--gold);border-radius:24px;box-shadow:0 18px 48px rgba(0,0,0,.35)}
+  .support-card .icon{font-size:2.2rem;line-height:1}
+  .support-card h2{margin-top:14px}
+  .support-card p{color:var(--muted);max-width:600px;margin:14px auto 0}
+  .support-card .btn{margin-top:26px}
+  .support-card .small{font-size:.88rem;margin-top:16px}
   footer{border-top:1px solid var(--line);padding:34px 0 44px;text-align:center;color:var(--muted);font-size:.92rem}
   footer .brand{color:var(--cream);font-weight:750}
   footer a{color:var(--gold2)}
@@ -79,6 +87,7 @@
     <div class="spacer"></div>
     <a class="link" href="#fitur">Fitur</a>
     <a class="link" href="#instal">Cara Instal</a>
+    <a class="link" href="#dukung">☕ Dukung</a>
     <a class="link" href="https://github.com/nbsindunata/ENBEES-MUSIC">GitHub</a>
   </div>
 </header>
@@ -141,12 +150,23 @@
       </div>
     </div>
   </section>
+  <section id="dukung">
+    <div class="wrap">
+      <div class="support-card">
+        <div class="icon">☕</div>
+        <h2>Suka Enbees Music? Traktir Kopi</h2>
+        <p>Enbees Music gratis dan dikembangkan secara mandiri, bit demi bit. Kalau aplikasi ini menemani sesi dengarmu, dukungan kecil lewat Trakteer membantu pengembangan, perbaikan, dan fitur baru tetap berjalan.</p>
+        <a class="btn primary" href="https://teer.id/enbees_music" target="_blank" rel="noopener noreferrer">☕ Traktir Kopi di Trakteer</a>
+        <p class="small">Tidak wajib sama sekali — memakai dan membagikan Enbees Music pun sudah sangat berarti. Terima kasih! 🎶</p>
+      </div>
+    </div>
+  </section>
 </main>
 
 <footer>
   <div class="wrap">
     <p><span class="brand">Enbees Music</span> — dengarkan koleksimu sebagaimana mestinya. 🎶</p>
-    <p style="margin-top:8px"><a href="https://github.com/nbsindunata/ENBEES-MUSIC">Kode sumber di GitHub</a> · <a href="https://github.com/nbsindunata/ENBEES-MUSIC/releases">Semua rilis</a></p>
+    <p style="margin-top:8px"><a href="https://github.com/nbsindunata/ENBEES-MUSIC">Kode sumber di GitHub</a> · <a href="https://github.com/nbsindunata/ENBEES-MUSIC/releases">Semua rilis</a> · <a href="https://teer.id/enbees_music" target="_blank" rel="noopener noreferrer">☕ Traktir kopi di Trakteer</a></p>
   </div>
 </footer>
 </body>
