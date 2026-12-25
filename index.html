@@ -240,9 +240,15 @@
     .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(function (rel) {
       var text = (rel.name || '') + ' ' + (rel.body || '');
-      var m = text.match(/v1\.1\.(\d+)/);
+      var m = text.match(/v(\d+)\.(\d+)\.(\d+)/);
       if (!m) return;
-      var label = 'Versi terbaru v1.1.' + m[1];
+      var version = m[1] + '.' + m[2] + '.' + m[3];
+      var build = text.match(/build #(\d+)/i);
+      if (build && parseInt(build[1], 10) >= 200) {
+        var run = parseInt(build[1], 10);
+        version = '1.' + Math.floor(run / 100) + '.' + (run % 100);
+      }
+      var label = 'Versi terbaru v' + version;
       var apk = (rel.assets || []).filter(function (a) { return /\.apk$/i.test(a.name || ''); })[0];
       if (apk && apk.size) label += ' · ' + (apk.size / 1048576).toFixed(1).replace('.', ',') + ' MB';
       var chip = document.getElementById('versionChip');
