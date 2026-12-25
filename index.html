@@ -77,6 +77,12 @@
   footer{border-top:1px solid var(--line);padding:34px 0 44px;text-align:center;color:var(--muted);font-size:.92rem}
   footer .brand{color:var(--cream);font-weight:750}
   footer a{color:var(--gold2)}
+  .stats{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:30px}
+  .stat{min-width:118px;text-align:center;border:1px solid var(--line);border-radius:16px;padding:14px 18px;background:rgba(255,255,255,.025)}
+  .stat b{display:block;font-size:1.55rem;color:var(--gold2);line-height:1.1}
+  .stat span{color:var(--muted);font-size:.85rem}
+  .auto-note{text-align:center;color:var(--muted);font-size:.85rem;margin-top:22px}
+  #versionChip{color:var(--gold2);border-color:var(--gold)}
 </style>
 </head>
 <body>
@@ -105,7 +111,7 @@
     <div class="chips">
       <span class="chip">Android 8.0+</span><span class="chip">Kotlin</span>
       <span class="chip">Jetpack Compose</span><span class="chip">Media3 / ExoPlayer</span>
-      <span class="chip">FLAC · WAV · Hi-Res</span>
+      <span class="chip">FLAC · WAV · Hi-Res</span><span class="chip" id="versionChip" hidden></span>
     </div>
   </div>
 
@@ -113,7 +119,8 @@
     <div class="wrap">
       <h2>Fitur Unggulan</h2>
       <p class="sub">Dibangun untuk pendengar yang peduli kualitas suara, tanpa mengorbankan kemudahan menemukan lagu berikutnya.</p>
-      <div class="grid">
+      <div class="stats" id="featureStats" hidden></div>
+      <div class="grid" id="featureGrid">
         <article class="card"><div class="icon">🎧</div><h3>Audio Hi-Res &amp; Koleksi Offline</h3>
           <p>Putar koleksi lokalmu, termasuk format lossless.</p>
           <ul><li>FLAC dan WAV dengan badge kualitas audio</li><li>Pemindaian perpustakaan + artwork album</li><li>Unduh lagu online untuk didengar offline</li></ul></article>
@@ -130,6 +137,7 @@
         <article class="card"><div class="icon">🗂️</div><h3>Playlist &amp; Kebiasaan Dengar</h3>
           <p>Daftar putar cerdas, statistik Insights, pengingat durasi dengar, sleep timer, antarmuka multibahasa, dan kontrol lengkap dari notifikasi serta layar kunci.</p></article>
       </div>
+      <p class="auto-note" id="featureAutoNote">Daftar fitur ini diambil otomatis dari repo aplikasi — setiap upgrade fitur langsung tampil di sini.</p>
     </div>
   </section>
 
@@ -169,5 +177,80 @@
     <p style="margin-top:8px"><a href="https://github.com/nbsindunata/ENBEES-MUSIC">Kode sumber di GitHub</a> · <a href="https://github.com/nbsindunata/ENBEES-MUSIC/releases">Semua rilis</a> · <a href="https://teer.id/enbees_music" target="_blank" rel="noopener noreferrer">☕ Traktir kopi di Trakteer</a></p>
   </div>
 </footer>
+
+<script>
+// Fitur + versi tampil otomatis dari repo aplikasi:
+// - daftar fitur: docs/features.json di repo ENBEES-MUSIC (diperbarui
+//   dalam commit yang sama dengan fitur barunya)
+// - versi terbaru: GitHub Releases API
+// Kalau jaringan/API gagal, kartu statis bawaan halaman tetap tampil.
+(function () {
+  var FEATURES_URL = 'https://raw.githubusercontent.com/nbsindunata/ENBEES-MUSIC/main/docs/features.json';
+  var RELEASE_URL = 'https://api.github.com/repos/nbsindunata/ENBEES-MUSIC/releases/tags/latest';
+
+  function el(tag, cls, text) {
+    var node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text != null) node.textContent = text;
+    return node;
+  }
+
+  fetch(FEATURES_URL, { cache: 'no-cache' })
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function (data) {
+      if (Array.isArray(data.stats) && data.stats.length) {
+        var statsBox = document.getElementById('featureStats');
+        statsBox.textContent = '';
+        data.stats.forEach(function (st) {
+          var box = el('div', 'stat');
+          box.appendChild(el('b', null, String(st.value || '')));
+          box.appendChild(el('span', null, String(st.label || '')));
+          statsBox.appendChild(box);
+        });
+        statsBox.hidden = false;
+      }
+      if (Array.isArray(data.features) && data.features.length) {
+        var grid = document.getElementById('featureGrid');
+        grid.textContent = '';
+        data.features.forEach(function (f) {
+          var card = el('article', 'card');
+          card.appendChild(el('div', 'icon', f.icon || '🎵'));
+          card.appendChild(el('h3', null, f.title || ''));
+          if (f.desc) card.appendChild(el('p', null, f.desc));
+          if (Array.isArray(f.points) && f.points.length) {
+            var ul = el('ul');
+            f.points.forEach(function (pt) { ul.appendChild(el('li', null, pt)); });
+            card.appendChild(ul);
+          }
+          grid.appendChild(card);
+        });
+      }
+      if (data.updatedAt) {
+        var note = document.getElementById('featureAutoNote');
+        var d = new Date(data.updatedAt + 'T00:00:00');
+        if (!isNaN(d)) {
+          note.textContent = 'Daftar fitur ini diambil otomatis dari repo aplikasi — terakhir diperbarui ' +
+            d.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) + '.';
+        }
+      }
+    })
+    .catch(function () { /* kartu statis tetap tampil */ });
+
+  fetch(RELEASE_URL)
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function (rel) {
+      var text = (rel.name || '') + ' ' + (rel.body || '');
+      var m = text.match(/v1\.1\.(\d+)/);
+      if (!m) return;
+      var label = 'Versi terbaru v1.1.' + m[1];
+      var apk = (rel.assets || []).filter(function (a) { return /\.apk$/i.test(a.name || ''); })[0];
+      if (apk && apk.size) label += ' · ' + (apk.size / 1048576).toFixed(1).replace('.', ',') + ' MB';
+      var chip = document.getElementById('versionChip');
+      chip.textContent = label;
+      chip.hidden = false;
+    })
+    .catch(function () { /* chip versi disembunyikan saja */ });
+})();
+</script>
 </body>
 </html>
